@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class VolumeChanger : MonoBehaviour
 {
     private const float DecibelsVolume = 20;
+    private const float MinMixerVolume = -80;
 
     [SerializeField] private AudioMixerGroup _mixer;
     [SerializeField] private SoundToggle _toggle;
@@ -31,12 +32,21 @@ public class VolumeChanger : MonoBehaviour
     public void ChangeVolume()
     {
         if (_toggle.IsMute == false)
-            _mixer.audioMixer.SetFloat(_parameterName, Mathf.Log10(_slider.value) * DecibelsVolume);
+        {
+            if (_slider.value == _slider.minValue)
+            {
+                _mixer.audioMixer.SetFloat(_parameterName, MinMixerVolume);
+            }
+            else
+            {
+                _mixer.audioMixer.SetFloat(_parameterName, Mathf.Log(_slider.value) * DecibelsVolume);
+            }
+        }
     }
 
     private void MuteSound()
     {
         if(_toggle.IsMute)
-            _mixer.audioMixer.SetFloat(_parameterName, Mathf.Log10(_slider.minValue) * DecibelsVolume);
+            _mixer.audioMixer.SetFloat(_parameterName, MinMixerVolume);
     }
 }
